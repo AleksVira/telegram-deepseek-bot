@@ -3,11 +3,11 @@ package org.example.service
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.*
-import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.features.*
+import io.ktor.client.features.json.*
+import io.ktor.client.features.json.serializer.*
 import io.ktor.client.request.*
 import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
 import org.example.model.DeepSeekRequest
 import org.example.model.DeepSeekResponse
@@ -17,11 +17,8 @@ class DeepSeekService(
     private val baseUrl: String = "https://api.deepseek.com"
 ) {
     private val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json {
-                ignoreUnknownKeys = true
-                prettyPrint = true
-            })
+        install(JsonFeature) {
+            serializer = KotlinxSerializer(Json.Default)
         }
         defaultRequest {
             url("$baseUrl/chat/completions")
@@ -45,9 +42,9 @@ class DeepSeekService(
             )
         )
 
-        val response: DeepSeekResponse = client.post {
-            setBody(request)
-        }.body()
+        val response: DeepSeekResponse = client.post<DeepSeekResponse> {
+            body = request
+        }
 
         return response.choices.firstOrNull()?.message?.content ?: "No response from DeepSeek"
     }

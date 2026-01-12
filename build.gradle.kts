@@ -12,18 +12,19 @@ repositories {
     maven(url = "https://jitpack.io")
 }
 
+
+
 dependencies {
     // Telegram Bot API
     implementation("com.github.kotlin-telegram-bot:kotlin-telegram-bot:6.1.0")
 
-    // HTTP-клиент для запросов к DeepSeek
-    implementation("io.ktor:ktor-client-core:2.3.7")
-    implementation("io.ktor:ktor-client-cio:2.3.7")
-    implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.7")
-
-    // JSON-сериализация
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    // HTTP-клиент для запросов к DeepSeek (используем Ktor 1.6.3 для совместимости с Telegram Bot)
+    implementation("io.ktor:ktor-client-core:1.6.3")
+    implementation("io.ktor:ktor-client-cio:1.6.3")
+    implementation("io.ktor:ktor-client-serialization:1.6.3")
+    
+    // JSON-сериализация для Ktor 1.6.3
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
 
     // Логирование (опционально, но полезно)
     implementation("io.github.oshai:kotlin-logging-jvm:5.1.0")
