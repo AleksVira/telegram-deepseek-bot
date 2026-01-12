@@ -14,11 +14,19 @@ import org.example.model.DeepSeekResponse
 
 class DeepSeekService(
     private val apiKey: String,
-    private val baseUrl: String = "https://api.deepseek.com"
+    private val baseUrl: String = "https://api.deepseek.com",
+    private val requestTimeoutMillis: Long = 120_000,
+    private val connectTimeoutMillis: Long = 10_000,
+    private val socketTimeoutMillis: Long = 120_000
 ) {
+    private val json = Json {
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+    }
+
     private val client = HttpClient(CIO) {
         install(JsonFeature) {
-            serializer = KotlinxSerializer(Json.Default)
+            serializer = KotlinxSerializer(json)
         }
         defaultRequest {
             url("$baseUrl/chat/completions")
@@ -26,14 +34,15 @@ class DeepSeekService(
             contentType(ContentType.Application.Json)
         }
         install(HttpTimeout) {
-            requestTimeoutMillis = 30000
-            connectTimeoutMillis = 10000
-            socketTimeoutMillis = 30000
+            this.requestTimeoutMillis = this@DeepSeekService.requestTimeoutMillis
+            this.connectTimeoutMillis = this@DeepSeekService.connectTimeoutMillis
+            this.socketTimeoutMillis = this@DeepSeekService.socketTimeoutMillis
         }
     }
 
     suspend fun ask(prompt: String): String {
         val request = DeepSeekRequest(
+            model = "deepseek-chat",
             messages = listOf(
                 DeepSeekRequest.Message(
                     role = "user",

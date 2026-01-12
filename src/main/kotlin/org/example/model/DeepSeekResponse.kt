@@ -1,10 +1,12 @@
 package org.example.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class DeepSeekResponse(
     val id: String,
+    @SerialName("object")
     val objectName: String,
     val created: Long,
     val model: String,

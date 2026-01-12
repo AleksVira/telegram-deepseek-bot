@@ -11,7 +11,8 @@ private val logger = KotlinLogging.logger {}
 
 class TelegramBotService(
     private val botToken: String,
-    private val deepSeekService: DeepSeekService
+    private val deepSeekService: DeepSeekService,
+    private val onStopRequested: () -> Unit
 ) {
     private val bot = bot {
         token = botToken
@@ -20,6 +21,12 @@ class TelegramBotService(
                 val message = this.update.message ?: return@text
                 val chatId = ChatId.fromId(message.chat.id)
                 val userMessage = message.text ?: return@text
+
+                if (userMessage.trim().startsWith("/stop")) {
+                    bot.sendMessage(chatId = chatId, text = "Stopping bot...")
+                    onStopRequested()
+                    return@text
+                }
 
                 logger.info { "Received message from ${message.from?.username}: $userMessage" }
 

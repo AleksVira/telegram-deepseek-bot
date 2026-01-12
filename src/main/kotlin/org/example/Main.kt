@@ -1,7 +1,7 @@
 package org.example
 
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.example.config.Config
@@ -10,7 +10,7 @@ import org.example.service.TelegramBotService
 
 private val logger = KotlinLogging.logger {}
 
-fun main() = runBlocking {
+fun main() = runBlocking<Unit> {
     logger.info { "Starting Telegram DeepSeek Bot..." }
 
     try {
@@ -19,8 +19,18 @@ fun main() = runBlocking {
 
         logger.info { "Configuration loaded successfully" }
 
-        val deepSeekService = DeepSeekService(deepSeekApiKey)
-        val telegramBotService = TelegramBotService(telegramBotToken, deepSeekService)
+        val stopSignal = CompletableDeferred<Unit>()
+
+        val deepSeekService = DeepSeekService(
+            apiKey = deepSeekApiKey,
+            baseUrl = Config.deepSeekApiUrl,
+            requestTimeoutMillis = Config.deepSeekRequestTimeoutMs,
+            connectTimeoutMillis = Config.deepSeekConnectTimeoutMs,
+            socketTimeoutMillis = Config.deepSeekSocketTimeoutMs
+        )
+        val telegramBotService = TelegramBotService(telegramBotToken, deepSeekService) {
+            stopSignal.complete(Unit)
+        }
 
         val shutdownHook = Thread {
             logger.info { "Shutdown signal received, stopping bot..." }
@@ -35,10 +45,11 @@ fun main() = runBlocking {
         telegramBotService.start()
         logger.info { "Bot is now running. Press Ctrl+C to stop." }
 
-        // Keep the main thread alive
-        while (true) {
-            Thread.sleep(Long.MAX_VALUE)
-        }
+        stopSignal.await()
+        logger.info { "Stop requested, stopping bot..." }
+        telegramBotService.stop()
+        deepSeekService.close()
+        exitProcess(0)
     } catch (e: Exception) {
         logger.error(e) { "Failed to start bot" }
         throw e
