@@ -6,6 +6,7 @@ object Config {
     private const val DEEPSEEK_REQUEST_TIMEOUT_MS_ENV = "DEEPSEEK_REQUEST_TIMEOUT_MS"
     private const val DEEPSEEK_CONNECT_TIMEOUT_MS_ENV = "DEEPSEEK_CONNECT_TIMEOUT_MS"
     private const val DEEPSEEK_SOCKET_TIMEOUT_MS_ENV = "DEEPSEEK_SOCKET_TIMEOUT_MS"
+    private const val OUTPUT_FORMAT_ENV = "OUTPUT_FORMAT"
     private const val DEEPSEEK_API_URL = "https://api.deepseek.com"
 
     val telegramBotToken: String by lazy {
@@ -32,5 +33,13 @@ object Config {
 
     val deepSeekSocketTimeoutMs: Long by lazy {
         System.getenv(DEEPSEEK_SOCKET_TIMEOUT_MS_ENV)?.toLongOrNull()?.takeIf { it > 0 } ?: 120_000L
+    }
+
+    val outputFormat: String by lazy {
+        val format = System.getenv(OUTPUT_FORMAT_ENV)?.lowercase()
+        when (format) {
+            "json", "xml" -> format
+            else -> "json"
+        }
     }
 }

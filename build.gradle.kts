@@ -31,6 +31,9 @@ dependencies {
 
     // Kotlin coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+
+    // Language detection
+    implementation("com.github.pemistahl:lingua:1.2.2")
 }
 
 
